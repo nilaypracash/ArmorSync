@@ -4,6 +4,16 @@ ArmorSync is a small Windows desktop app for syncing Fluffy Mod Manager folders 
 
 It uses Syncthing under the hood so everyone can keep the same mods, armor presets, and cosmetic files installed locally. The goal is simple: if one friend installs or changes supported mod files, the rest of the group can receive the same files in-game without manually copying them around.
 
+## Quick Start
+
+For most users, the only steps are:
+
+1. Download the ZIP from the Releases page.
+2. Extract it.
+3. Run `ArmorSync.exe`.
+
+After that, ArmorSync will start Syncthing for you and guide you through adding friends and choosing the folder you want to sync.
+
 ## What it does
 
 - Starts a local Syncthing instance automatically.

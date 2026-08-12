@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <!-- Needed for System.Windows.Forms.FolderBrowserDialog (WPF has no built-in folder picker).
+         This is the correct way to pull in WinForms in an SDK-style project — a raw
+         <Reference Include="System.Windows.Forms" /> will NOT resolve correctly. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon></ApplicationIcon>
+    <AssemblyName>ArmorSync</AssemblyName>
+    <RootNamespace>ArmorSync</RootNamespace>
+
+    <!-- Publish as a single, self contained exe for friends who don't have .NET installed.
+         See README.md for the exact publish command (can't include it here: XML comments
+         can't contain two consecutive hyphens, which the dotnet publish flags need). -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Drop the Windows syncthing.exe build here before building/publishing.
+         Get it from https://github.com/syncthing/syncthing/releases (syncthing-windows-amd64-*.zip) -->
+    <None Update="syncthing\syncthing.exe" Condition="Exists('syncthing\syncthing.exe')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.Net.Http;
 using System.Xml.Linq;
 
 namespace ArmorSync;
@@ -71,6 +72,7 @@ public class SyncthingManager : IDisposable
                 if (!string.IsNullOrEmpty(key))
                 {
                     ApiKey = key;
+                    await WaitForApiAsync(deadline, key);
                     return;
                 }
             }
@@ -79,6 +81,38 @@ public class SyncthingManager : IDisposable
         }
 
         throw new TimeoutException("Syncthing did not report an API key in time. Check that it started correctly.");
+    }
+
+    private async Task WaitForApiAsync(DateTime deadline, string apiKey)
+    {
+        using var client = new HttpClient
+        {
+            BaseAddress = new Uri($"http://{GuiAddress}/rest/"),
+            Timeout = TimeSpan.FromMilliseconds(500),
+        };
+        client.DefaultRequestHeaders.Add("X-API-Key", apiKey);
+
+        while (DateTime.UtcNow < deadline)
+        {
+            try
+            {
+                using var response = await client.GetAsync("system/status");
+                if (response.IsSuccessStatusCode)
+                    return;
+            }
+            catch (HttpRequestException)
+            {
+                // Syncthing may have written config.xml before its API listener is ready.
+            }
+            catch (TaskCanceledException)
+            {
+                // The short request timeout is expected while Syncthing is starting.
+            }
+
+            await Task.Delay(100);
+        }
+
+        throw new TimeoutException("Syncthing did not make its API available in time.");
     }
 
     private static string? TryReadApiKey(string configFile)
